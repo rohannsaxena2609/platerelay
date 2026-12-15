@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import dev.platerelay.donation.Donation;
@@ -50,6 +51,35 @@ class MatchingServiceTest {
         List<MatchResponse> result = service.findMatches(12.973, 77.6, 10, Set.of("VEGAN"));
 
         assertThat(result).isEmpty();
+    }
+
+    @Test
+    void searchesAcrossDateLineWhenRadiusCrossesEasternBoundary() {
+        Donation acrossDateLine = donation("Island pickup", 0.0, -179.9, Set.of(), now.plusSeconds(3600));
+        when(donations.findCandidatesAcrossDateLine(eq(DonationStatus.AVAILABLE), eq(now), anyDouble(),
+                anyDouble(), anyDouble(), anyDouble())).thenReturn(List.of(acrossDateLine));
+
+        List<MatchResponse> result = service.findMatches(0.0, 179.9, 50, Set.of());
+
+        assertThat(result).hasSize(1);
+        assertThat(result.getFirst().donation().title()).isEqualTo("Island pickup");
+        verify(donations).findCandidatesAcrossDateLine(eq(DonationStatus.AVAILABLE), eq(now), anyDouble(),
+                anyDouble(), anyDouble(), anyDouble());
+    }
+
+    @Test
+    void searchesAllLongitudesForLocationsAtThePole() {
+        Donation nearbyAcrossLongitudes = donation("Polar pickup", 89.99999, 120.0, Set.of(),
+                now.plusSeconds(3600));
+        when(donations.findCandidatesAllLongitudes(eq(DonationStatus.AVAILABLE), eq(now), anyDouble(),
+                anyDouble())).thenReturn(List.of(nearbyAcrossLongitudes));
+
+        List<MatchResponse> result = service.findMatches(89.99999, 0.0, 50, Set.of());
+
+        assertThat(result).hasSize(1);
+        assertThat(result.getFirst().donation().title()).isEqualTo("Polar pickup");
+        verify(donations).findCandidatesAllLongitudes(eq(DonationStatus.AVAILABLE), eq(now), anyDouble(),
+                anyDouble());
     }
 
     @Test
