@@ -67,6 +67,22 @@ class MatchingServiceTest {
                 anyDouble(), anyDouble(), anyDouble());
     }
 
+
+    @Test
+    void searchesAcrossDateLineWhenRadiusCrossesWesternBoundary() {
+        Donation acrossDateLine = donation("Western island pickup", 0.0, 179.9, Set.of(),
+                now.plusSeconds(3600));
+        when(donations.findCandidatesAcrossDateLine(eq(DonationStatus.AVAILABLE), eq(now), anyDouble(),
+                anyDouble(), anyDouble(), anyDouble())).thenReturn(List.of(acrossDateLine));
+
+        List<MatchResponse> result = service.findMatches(0.0, -179.9, 50, Set.of());
+
+        assertThat(result).hasSize(1);
+        assertThat(result.getFirst().donation().title()).isEqualTo("Western island pickup");
+        verify(donations).findCandidatesAcrossDateLine(eq(DonationStatus.AVAILABLE), eq(now), anyDouble(),
+                anyDouble(), anyDouble(), anyDouble());
+    }
+
     @Test
     void searchesAllLongitudesForLocationsAtThePole() {
         Donation nearbyAcrossLongitudes = donation("Polar pickup", 89.99999, 120.0, Set.of(),
