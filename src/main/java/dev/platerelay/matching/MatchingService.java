@@ -114,7 +114,9 @@ public class MatchingService {
         double a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
                 + Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2))
                 * Math.sin(dLon / 2) * Math.sin(dLon / 2);
-        return EARTH_RADIUS_KM * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        // Floating-point rounding can push the haversine value just outside [0, 1].
+        double boundedA = Math.max(0.0, Math.min(1.0, a));
+        return EARTH_RADIUS_KM * 2 * Math.atan2(Math.sqrt(boundedA), Math.sqrt(1 - boundedA));
     }
 
     private String humanDuration(long minutes) {
