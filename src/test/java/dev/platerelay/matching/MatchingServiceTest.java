@@ -99,6 +99,13 @@ class MatchingServiceTest {
     }
 
     @Test
+    void computesFiniteDistanceForNearlyAntipodalCoordinates() {
+        double distance = MatchingService.distanceKm(0.0, 0.0, 0.000001, 179.999999);
+
+        assertThat(distance).isFinite().isBetween(20_000.0, 20_016.0);
+    }
+
+    @Test
     void computesHaversineDistanceForKnownCoordinates() {
         double distance = MatchingService.distanceKm(12.973, 77.6, 12.9716, 77.5946);
 
