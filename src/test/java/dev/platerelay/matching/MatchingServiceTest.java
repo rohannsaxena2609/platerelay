@@ -99,6 +99,20 @@ class MatchingServiceTest {
     }
 
     @Test
+    void limitsMatchResultsToFiftyEvenWhenMoreCandidatesAreEligible() {
+        List<Donation> candidates = java.util.stream.IntStream.range(0, 51)
+                .mapToObj(index -> donation("Pickup " + index, 12.973, 77.6, Set.of(),
+                        now.plusSeconds(3600)))
+                .toList();
+        when(donations.findCandidates(eq(DonationStatus.AVAILABLE), eq(now), anyDouble(), anyDouble(),
+                anyDouble(), anyDouble())).thenReturn(candidates);
+
+        List<MatchResponse> result = service.findMatches(12.973, 77.6, 10, Set.of());
+
+        assertThat(result).hasSize(50);
+    }
+
+    @Test
     void computesFiniteDistanceForNearlyAntipodalCoordinates() {
         double distance = MatchingService.distanceKm(0.0, 0.0, 0.000001, 179.999999);
 
