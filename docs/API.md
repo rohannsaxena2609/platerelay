@@ -25,11 +25,16 @@ are provisioned by the included Keycloak realm import.
 | `POST` | `/claims/{id}/release` | Release a claim before pickup. |
 
 `GET /matches?latitude=...&longitude=...&radiusKm=...&dietaryTags=...` returns
-at most 50 available offers within a 0.1–50 km radius. The match score is
-explainable: 70% proximity and 30% expiry urgency over a 72-hour window. The
-response includes distance, minutes until expiry, score, and human-readable
-reasons. Candidate selection uses a coordinate bounding box followed by an
-exact Haversine distance check.
+at most 50 available offers within a 0.1–50 km radius. Latitude must be between
+-90 and 90, and longitude between -180 and 180 (both inclusive). The optional
+`radiusKm` defaults to 10; each `dietaryTags` value is matched against the
+donation's tags, and multiple values can be supplied as repeated query
+parameters (for example, `dietaryTags=VEGAN&dietaryTags=GLUTEN_FREE`).
+
+The match score is explainable: 70% proximity and 30% expiry urgency over a
+72-hour window. The response includes distance, minutes until expiry, score,
+and human-readable reasons. Candidate selection uses a coordinate bounding box
+followed by an exact Haversine distance check.
 
 The `Idempotency-Key` header on claim creation is optional. When supplied, a
 retry with the same key, donation, and recipient returns the original claim.
