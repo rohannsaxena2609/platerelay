@@ -126,6 +126,22 @@ class MatchingServiceTest {
         assertThat(distance).isBetween(0.55, 0.70);
     }
 
+    @Test
+    void recordsRequestResultAndDurationMetricsForEmptySearches() {
+        SimpleMeterRegistry registry = new SimpleMeterRegistry();
+        MatchingService measuredService = new MatchingService(donations, recipients,
+                Clock.fixed(now, ZoneOffset.UTC), registry);
+        when(donations.findCandidates(eq(DonationStatus.AVAILABLE), eq(now), anyDouble(), anyDouble(),
+                anyDouble(), anyDouble())).thenReturn(List.of());
+
+        List<MatchResponse> result = measuredService.findMatches(12.973, 77.6, 10, Set.of());
+
+        assertThat(result).isEmpty();
+        assertThat(registry.get("platerelay.matching.requests").counter().count()).isEqualTo(1);
+        assertThat(registry.get("platerelay.matching.results").counter().count()).isZero();
+        assertThat(registry.get("platerelay.matching.duration").timer().count()).isEqualTo(1);
+    }
+
     private Donation donation(String title, double latitude, double longitude, Set<String> tags, Instant expiry) {
         return new Donation("market-17", title, "Test lot", 4, FoodUnit.BOX, expiry,
                 latitude, longitude, tags, now.minusSeconds(60));
