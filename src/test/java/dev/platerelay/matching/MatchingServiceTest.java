@@ -127,6 +127,23 @@ class MatchingServiceTest {
     }
 
     @Test
+    void recordsReturnedMatchCountForSuccessfulSearches() {
+        SimpleMeterRegistry registry = new SimpleMeterRegistry();
+        MatchingService measuredService = new MatchingService(donations, recipients,
+                Clock.fixed(now, ZoneOffset.UTC), registry);
+        Donation donation = donation("Fresh vegetables", 12.973, 77.6, Set.of(), now.plusSeconds(3600));
+        when(donations.findCandidates(eq(DonationStatus.AVAILABLE), eq(now), anyDouble(), anyDouble(),
+                anyDouble(), anyDouble())).thenReturn(List.of(donation));
+
+        List<MatchResponse> result = measuredService.findMatches(12.973, 77.6, 10, Set.of());
+
+        assertThat(result).hasSize(1);
+        assertThat(registry.get("platerelay.matching.requests").counter().count()).isEqualTo(1);
+        assertThat(registry.get("platerelay.matching.results").counter().count()).isEqualTo(1);
+        assertThat(registry.get("platerelay.matching.duration").timer().count()).isEqualTo(1);
+    }
+
+    @Test
     void recordsRequestResultAndDurationMetricsForEmptySearches() {
         SimpleMeterRegistry registry = new SimpleMeterRegistry();
         MatchingService measuredService = new MatchingService(donations, recipients,
