@@ -58,6 +58,36 @@ class DonationIntakeReviewServiceTest {
     }
 
     @Test
+    void missingSuggestionIsReportedWithoutPublishingDonation() {
+        when(suggestions.findByIdForUpdate(SUGGESTION_ID)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.review(SUGGESTION_ID, DONOR_ID,
+                new DonationIntakeReviewRequest(DonationIntakeReviewRequest.Decision.REJECT,
+                        null, null, null)))
+                .isInstanceOf(jakarta.persistence.EntityNotFoundException.class)
+                .hasMessageContaining(SUGGESTION_ID.toString());
+        verify(donations, never()).create(any(), any());
+    }
+
+    @Test
+    void malformedSavedDraftCannotBeApproved() {
+        AiIntakeSuggestion malformed = new AiIntakeSuggestion(SUGGESTION_ID, DONOR_ID,
+                "unstructured donor input", "{invalid-json", "test-model", "donation-intake-v1",
+                "PENDING_REVIEW", NOW.minusSeconds(30));
+        when(suggestions.findByIdForUpdate(SUGGESTION_ID)).thenReturn(Optional.of(malformed));
+        DonationIntakeReviewRequest request = new DonationIntakeReviewRequest(
+                DonationIntakeReviewRequest.Decision.APPROVE, NOW.plusSeconds(3600),
+                new DonationRequest.PickupLocation(12.973, 77.6), Set.of());
+
+        assertThatThrownBy(() -> service.review(SUGGESTION_ID, DONOR_ID, request))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Saved AI donation draft could not be read.");
+        assertThat(malformed.getStatus()).isEqualTo("PENDING_REVIEW");
+        verify(donations, never()).create(any(), any());
+        verify(suggestions, never()).save(any());
+    }
+
+    @Test
     void approvalPublishesDonationAndReviewIsIdempotent() {
         when(suggestions.save(any(AiIntakeSuggestion.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(donations.create(any(DonationRequest.class), eq(DONOR_ID))).thenReturn(donation);
