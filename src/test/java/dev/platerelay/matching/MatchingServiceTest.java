@@ -113,6 +113,23 @@ class MatchingServiceTest {
     }
 
     @Test
+    void breaksEqualRoundedScoresBySoonerExpiry() {
+        Donation laterExpiry = donation("Later expiry", 12.973, 77.6, Set.of(), now.plusSeconds(3660));
+        Donation soonerExpiry = donation("Sooner expiry", 12.973, 77.6, Set.of(), now.plusSeconds(3600));
+        when(donations.findCandidates(eq(DonationStatus.AVAILABLE), eq(now), anyDouble(), anyDouble(),
+                anyDouble(), anyDouble())).thenReturn(List.of(laterExpiry, soonerExpiry));
+
+        List<MatchResponse> result = service.findMatches(12.973, 77.6, 10, Set.of());
+
+        assertThat(result).hasSize(2);
+        assertThat(result.get(0).score()).isEqualTo(result.get(1).score());
+        assertThat(result).extracting(match -> match.donation().title())
+                .containsExactly("Sooner expiry", "Later expiry");
+        assertThat(result.get(0).minutesUntilExpiry())
+                .isLessThan(result.get(1).minutesUntilExpiry());
+    }
+
+    @Test
     void computesFiniteDistanceForNearlyAntipodalCoordinates() {
         double distance = MatchingService.distanceKm(0.0, 0.0, 0.000001, 179.999999);
 
