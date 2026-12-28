@@ -39,4 +39,11 @@ class ClaimTest {
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("The reservation window has ended.");
     }
+
+    @Test
+    void releaseChangesReservedClaimToReleased() {
+        Claim claim = claim();
+        claim.release();
+        assertThat(claim.getStatus()).isEqualTo(ClaimStatus.RELEASED);
+    }
 }
