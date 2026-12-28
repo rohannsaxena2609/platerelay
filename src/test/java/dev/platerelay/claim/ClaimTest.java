@@ -21,4 +21,13 @@ class ClaimTest {
     void newClaimStartsReserved() {
         assertThat(claim().getStatus()).isEqualTo(ClaimStatus.RESERVED);
     }
+
+    @Test
+    void completionRecordsTimestampAndChangesStatus() {
+        Claim claim = claim();
+        Instant completedAt = RESERVED_AT.plusSeconds(120);
+        claim.complete(completedAt);
+        assertThat(claim.getStatus()).isEqualTo(ClaimStatus.COMPLETED);
+        assertThat(claim.getCompletedAt()).isEqualTo(completedAt);
+    }
 }
