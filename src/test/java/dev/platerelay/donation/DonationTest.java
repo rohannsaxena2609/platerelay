@@ -18,4 +18,11 @@ class DonationTest {
     void newDonationStartsAvailable() {
         assertThat(donation().getStatus()).isEqualTo(DonationStatus.AVAILABLE);
     }
+
+    @Test
+    void reservationMovesAvailableDonationToReserved() {
+        Donation donation = donation();
+        donation.reserve();
+        assertThat(donation.getStatus()).isEqualTo(DonationStatus.RESERVED);
+    }
 }
