@@ -25,4 +25,12 @@ class DonationTest {
         donation.reserve();
         assertThat(donation.getStatus()).isEqualTo(DonationStatus.RESERVED);
     }
+
+    @Test
+    void releasingBeforeExpiryRestoresAvailability() {
+        Donation donation = donation();
+        donation.reserve();
+        donation.release(CREATED.plusSeconds(300));
+        assertThat(donation.getStatus()).isEqualTo(DonationStatus.AVAILABLE);
+    }
 }
