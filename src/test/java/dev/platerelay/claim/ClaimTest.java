@@ -1,0 +1,24 @@
+package dev.platerelay.claim;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import dev.platerelay.donation.Donation;
+import dev.platerelay.donation.FoodUnit;
+import java.time.Instant;
+import java.util.Set;
+import org.junit.jupiter.api.Test;
+
+class ClaimTest {
+    private static final Instant RESERVED_AT = Instant.parse("2026-12-28T10:00:00Z");
+    private static final Instant RESERVED_UNTIL = RESERVED_AT.plusSeconds(900);
+
+    private Claim claim() {
+        Donation donation = new Donation("donor-1", "Produce", "Fresh produce", 5, FoodUnit.BOX,
+                RESERVED_UNTIL.plusSeconds(3600), 12.97, 77.59, Set.of(), RESERVED_AT);
+        return new Claim(donation, "fridge-1", null, RESERVED_AT, RESERVED_UNTIL);
+    }
+
+    @Test
+    void newClaimStartsReserved() {
+        assertThat(claim().getStatus()).isEqualTo(ClaimStatus.RESERVED);
+    }
+}
