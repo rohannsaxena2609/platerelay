@@ -1,6 +1,7 @@
 package dev.platerelay.claim;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import dev.platerelay.donation.Donation;
 import dev.platerelay.donation.FoodUnit;
 import java.time.Instant;
@@ -29,5 +30,13 @@ class ClaimTest {
         claim.complete(completedAt);
         assertThat(claim.getStatus()).isEqualTo(ClaimStatus.COMPLETED);
         assertThat(claim.getCompletedAt()).isEqualTo(completedAt);
+    }
+
+    @Test
+    void completionAtReservationDeadlineIsRejected() {
+        Claim claim = claim();
+        assertThatThrownBy(() -> claim.complete(RESERVED_UNTIL))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("The reservation window has ended.");
     }
 }
