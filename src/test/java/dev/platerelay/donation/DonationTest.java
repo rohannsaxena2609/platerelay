@@ -33,4 +33,12 @@ class DonationTest {
         donation.release(CREATED.plusSeconds(300));
         assertThat(donation.getStatus()).isEqualTo(DonationStatus.AVAILABLE);
     }
+
+    @Test
+    void releasingAtExpiryMarksDonationExpired() {
+        Donation donation = donation();
+        donation.reserve();
+        donation.release(EXPIRY);
+        assertThat(donation.getStatus()).isEqualTo(DonationStatus.EXPIRED);
+    }
 }
