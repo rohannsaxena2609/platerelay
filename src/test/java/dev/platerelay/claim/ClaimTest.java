@@ -62,4 +62,13 @@ class ClaimTest {
                 .hasMessage("Claim is COMPLETED and cannot be changed.");
     }
 
+    @Test
+    void releasedClaimCannotBeCompleted() {
+        Claim claim = claim();
+        claim.release();
+        assertThatThrownBy(() -> claim.complete(RESERVED_AT.plusSeconds(120)))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Claim is RELEASED and cannot be changed.");
+    }
+
 }
