@@ -46,4 +46,11 @@ class ClaimTest {
         claim.release();
         assertThat(claim.getStatus()).isEqualTo(ClaimStatus.RELEASED);
     }
+    @Test
+    void expiryChangesReservedClaimToExpired() {
+        Claim claim = claim();
+        claim.expire();
+        assertThat(claim.getStatus()).isEqualTo(ClaimStatus.EXPIRED);
+    }
+
 }
