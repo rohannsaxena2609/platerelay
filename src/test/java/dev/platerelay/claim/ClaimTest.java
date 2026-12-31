@@ -53,4 +53,13 @@ class ClaimTest {
         assertThat(claim.getStatus()).isEqualTo(ClaimStatus.EXPIRED);
     }
 
+    @Test
+    void completedClaimCannotBeReleased() {
+        Claim claim = claim();
+        claim.complete(RESERVED_AT.plusSeconds(120));
+        assertThatThrownBy(claim::release)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Claim is COMPLETED and cannot be changed.");
+    }
+
 }
