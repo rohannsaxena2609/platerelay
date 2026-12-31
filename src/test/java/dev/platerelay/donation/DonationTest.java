@@ -65,4 +65,11 @@ class DonationTest {
         assertThat(donation.getStatus()).isEqualTo(DonationStatus.COMPLETED);
     }
 
+    @Test
+    void expiringAvailableDonationMarksItExpired() {
+        Donation donation = donation();
+        donation.expire();
+        assertThat(donation.getStatus()).isEqualTo(DonationStatus.EXPIRED);
+    }
+
 }
