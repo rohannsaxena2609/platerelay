@@ -48,4 +48,13 @@ class DonationTest {
         assertThat(donation.getStatus()).isEqualTo(DonationStatus.CANCELLED);
     }
 
+    @Test
+    void cancellationIsRejectedAfterDonationHasBeenReserved() {
+        Donation donation = donation();
+        donation.reserve();
+        assertThatThrownBy(donation::cancel)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Only an available donation can be cancelled.");
+    }
+
 }
