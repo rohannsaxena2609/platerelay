@@ -57,4 +57,12 @@ class DonationTest {
                 .hasMessage("Only an available donation can be cancelled.");
     }
 
+    @Test
+    void completingReservedDonationMarksItCompleted() {
+        Donation donation = donation();
+        donation.reserve();
+        donation.complete();
+        assertThat(donation.getStatus()).isEqualTo(DonationStatus.COMPLETED);
+    }
+
 }
