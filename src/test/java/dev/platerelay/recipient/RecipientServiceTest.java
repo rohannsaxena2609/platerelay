@@ -11,8 +11,10 @@ import jakarta.persistence.EntityNotFoundException;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class RecipientServiceTest {
@@ -38,7 +40,7 @@ class RecipientServiceTest {
     @Test
     void listMapsEveryPersistedRecipientToResponse() {
         Recipient recipient = new Recipient("fridge-2", "North Hub", 13.0, 77.0,
-                40, java.util.Set.of("VEGAN"), NOW);
+                40, Set.of("VEGAN"), NOW);
         when(recipients.findAll()).thenReturn(List.of(recipient));
 
         List<RecipientResponse> result = service.list();
@@ -56,5 +58,17 @@ class RecipientServiceTest {
         assertThatThrownBy(() -> service.get("missing"))
                 .isInstanceOf(EntityNotFoundException.class)
                 .hasMessageContaining("Recipient missing was not found.");
+    }
+
+    @Test
+    void recipientDefensivelyCopiesDietaryTagsAndExposesAnImmutableView() {
+        Set<String> inputTags = new HashSet<>(Set.of("VEGAN"));
+        Recipient recipient = new Recipient("fridge-3", "South Hub", 12.9, 77.5,
+                30, inputTags, NOW);
+        inputTags.add("NUT_FREE");
+
+        assertThat(recipient.getDietaryTags()).containsExactly("VEGAN");
+        assertThatThrownBy(() -> recipient.getDietaryTags().add("DAIRY_FREE"))
+                .isInstanceOf(UnsupportedOperationException.class);
     }
 }
