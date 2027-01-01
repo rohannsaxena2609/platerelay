@@ -46,6 +46,7 @@ class ClaimTest {
         claim.release();
         assertThat(claim.getStatus()).isEqualTo(ClaimStatus.RELEASED);
     }
+
     @Test
     void expiryChangesReservedClaimToExpired() {
         Claim claim = claim();
@@ -71,4 +72,16 @@ class ClaimTest {
                 .hasMessage("Claim is RELEASED and cannot be changed.");
     }
 
+    @Test
+    void expiredClaimCannotBeReleasedOrCompleted() {
+        Claim claim = claim();
+        claim.expire();
+
+        assertThatThrownBy(claim::release)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Claim is EXPIRED and cannot be changed.");
+        assertThatThrownBy(() -> claim.complete(RESERVED_AT.plusSeconds(120)))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("Claim is EXPIRED and cannot be changed.");
+    }
 }
