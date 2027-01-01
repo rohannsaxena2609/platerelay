@@ -65,4 +65,18 @@ class OutboxStoreTest {
         assertThat(event.getAttempts()).isEqualTo(1);
         verify(repository).findById(eventId);
     }
+
+    @Test
+    void successfulPublicationRecordsTimestampAndClearsRetryError() {
+        UUID eventId = UUID.randomUUID();
+        OutboxEvent event = new OutboxEvent(eventId, "claim.completed", "claim-1", "{}", NOW);
+        event.markFailed("temporary broker failure", NOW.plusSeconds(10));
+        when(repository.findById(eventId)).thenReturn(Optional.of(event));
+
+        store.published(eventId);
+
+        assertThat(event.getPublishedAt()).isEqualTo(NOW);
+        assertThat(event.getAttempts()).isEqualTo(1);
+        verify(repository).findById(eventId);
+    }
 }
