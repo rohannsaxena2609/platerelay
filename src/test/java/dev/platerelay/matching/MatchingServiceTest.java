@@ -85,8 +85,7 @@ class MatchingServiceTest {
 
     @Test
     void searchesAllLongitudesForLocationsAtThePole() {
-        Donation nearbyAcrossLongitudes = donation("Polar pickup", 89.99999, 120.0, Set.of(),
-                now.plusSeconds(3600));
+        Donation nearbyAcrossLongitudes = donation("Polar pickup", 89.99999, 120.0, Set.of(), now.plusSeconds(3600));
         when(donations.findCandidatesAllLongitudes(eq(DonationStatus.AVAILABLE), eq(now), anyDouble(),
                 anyDouble())).thenReturn(List.of(nearbyAcrossLongitudes));
 
@@ -174,6 +173,17 @@ class MatchingServiceTest {
         assertThat(registry.get("platerelay.matching.requests").counter().count()).isEqualTo(1);
         assertThat(registry.get("platerelay.matching.results").counter().count()).isZero();
         assertThat(registry.get("platerelay.matching.duration").timer().count()).isEqualTo(1);
+    }
+
+    @Test
+    void excludesCandidateOutsideExactRadiusEvenWhenReturnedByBoundingQuery() {
+        Donation outsideRadius = donation("Distant pickup", 13.05, 77.6, Set.of(), now.plusSeconds(3600));
+        when(donations.findCandidates(eq(DonationStatus.AVAILABLE), eq(now), anyDouble(), anyDouble(),
+                anyDouble(), anyDouble())).thenReturn(List.of(outsideRadius));
+
+        List<MatchResponse> result = service.findMatches(12.973, 77.6, 1, Set.of());
+
+        assertThat(result).isEmpty();
     }
 
     private Donation donation(String title, double latitude, double longitude, Set<String> tags, Instant expiry) {
