@@ -216,6 +216,21 @@ class MatchingServiceTest {
                 .hasMessage("Recipient missing-fridge was not found.");
     }
 
+
+    @Test
+    void searchesAllLongitudesWhenRadiusSpansTheGlobe() {
+        Donation distantPickup = donation("Remote pickup", 0.0, 179.0, Set.of(), now.plusSeconds(3600));
+        when(donations.findCandidatesAllLongitudes(eq(DonationStatus.AVAILABLE), eq(now), anyDouble(),
+                anyDouble())).thenReturn(List.of(distantPickup));
+
+        List<MatchResponse> result = service.findMatches(0.0, 0.0, 20_100, Set.of());
+
+        assertThat(result).singleElement()
+                .extracting(match -> match.donation().title()).isEqualTo("Remote pickup");
+        verify(donations).findCandidatesAllLongitudes(eq(DonationStatus.AVAILABLE), eq(now), anyDouble(),
+                anyDouble());
+    }
+
     private Donation donation(String title, double latitude, double longitude, Set<String> tags, Instant expiry) {
         return new Donation("market-17", title, "Test lot", 4, FoodUnit.BOX, expiry,
                 latitude, longitude, tags, now.minusSeconds(60));
