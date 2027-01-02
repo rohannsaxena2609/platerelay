@@ -231,6 +231,22 @@ class MatchingServiceTest {
                 anyDouble());
     }
 
+
+    @Test
+    void searchesAllLongitudesNearTheSouthPole() {
+        Donation nearbyAcrossLongitudes = donation("Southern polar pickup", -89.99999, -120.0, Set.of(),
+                now.plusSeconds(3600));
+        when(donations.findCandidatesAllLongitudes(eq(DonationStatus.AVAILABLE), eq(now), anyDouble(),
+                anyDouble())).thenReturn(List.of(nearbyAcrossLongitudes));
+
+        List<MatchResponse> result = service.findMatches(-89.99999, 0.0, 50, Set.of());
+
+        assertThat(result).singleElement()
+                .extracting(match -> match.donation().title()).isEqualTo("Southern polar pickup");
+        verify(donations).findCandidatesAllLongitudes(eq(DonationStatus.AVAILABLE), eq(now), anyDouble(),
+                anyDouble());
+    }
+
     private Donation donation(String title, double latitude, double longitude, Set<String> tags, Instant expiry) {
         return new Donation("market-17", title, "Test lot", 4, FoodUnit.BOX, expiry,
                 latitude, longitude, tags, now.minusSeconds(60));
