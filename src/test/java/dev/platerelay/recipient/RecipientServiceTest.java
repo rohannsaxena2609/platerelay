@@ -71,4 +71,15 @@ class RecipientServiceTest {
         assertThatThrownBy(() -> recipient.getDietaryTags().add("DAIRY_FREE"))
                 .isInstanceOf(UnsupportedOperationException.class);
     }
+
+    @Test
+    void listReturnsAnEmptyCollectionWhenNoRecipientsAreRegistered() {
+        when(recipients.findAll()).thenReturn(List.of());
+
+        List<RecipientResponse> result = service.list();
+
+        assertThat(result).isEmpty();
+        verify(recipients).findAll();
+    }
+
 }
