@@ -205,6 +205,17 @@ class MatchingServiceTest {
                 anyDouble(), anyDouble());
     }
 
+
+    @Test
+    void rejectsMatchLookupForUnknownRecipient() {
+        when(recipients.findById("missing-fridge")).thenReturn(java.util.Optional.empty());
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(
+                () -> service.findMatchesForRecipient("missing-fridge", 5))
+                .isInstanceOf(jakarta.persistence.EntityNotFoundException.class)
+                .hasMessage("Recipient missing-fridge was not found.");
+    }
+
     private Donation donation(String title, double latitude, double longitude, Set<String> tags, Instant expiry) {
         return new Donation("market-17", title, "Test lot", 4, FoodUnit.BOX, expiry,
                 latitude, longitude, tags, now.minusSeconds(60));
