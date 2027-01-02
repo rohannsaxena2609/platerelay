@@ -186,6 +186,25 @@ class MatchingServiceTest {
         assertThat(result).isEmpty();
     }
 
+
+    @Test
+    void findsMatchesUsingRecipientLocationAndDietaryTags() {
+        Recipient recipient = new Recipient("fridge-9", "East Hub", 12.9716, 77.5946,
+                20, Set.of("VEGAN"), now);
+        when(recipients.findById("fridge-9")).thenReturn(java.util.Optional.of(recipient));
+        Donation donation = donation("Vegan meal", 12.9716, 77.5946, Set.of("VEGAN"), now.plusSeconds(3600));
+        when(donations.findCandidates(eq(DonationStatus.AVAILABLE), eq(now), anyDouble(), anyDouble(),
+                anyDouble(), anyDouble())).thenReturn(List.of(donation));
+
+        List<MatchResponse> result = service.findMatchesForRecipient("fridge-9", 5);
+
+        assertThat(result).singleElement()
+                .extracting(match -> match.donation().title()).isEqualTo("Vegan meal");
+        verify(recipients).findById("fridge-9");
+        verify(donations).findCandidates(eq(DonationStatus.AVAILABLE), eq(now), anyDouble(), anyDouble(),
+                anyDouble(), anyDouble());
+    }
+
     private Donation donation(String title, double latitude, double longitude, Set<String> tags, Instant expiry) {
         return new Donation("market-17", title, "Test lot", 4, FoodUnit.BOX, expiry,
                 latitude, longitude, tags, now.minusSeconds(60));
